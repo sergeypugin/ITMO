@@ -12,15 +12,14 @@ public final class ControllerServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        prepareRequest(request, response);
+        noCache(response);
         showForm(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setCharacterEncoding("UTF-8");
-        prepareRequest(request, response);
+        noCache(response);
         if (!hasPointParameters(request)) {
             showForm(request, response);
             return;
@@ -40,7 +39,7 @@ public final class ControllerServlet extends HttpServlet {
                 || request.getParameter("r") != null;
     }
 
-    private void prepareRequest(HttpServletRequest request, HttpServletResponse response) {
+    private void noCache(HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
     }
 

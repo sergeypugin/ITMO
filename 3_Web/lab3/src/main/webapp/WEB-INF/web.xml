@@ -59,4 +59,6 @@
     <exception-type>java.lang.Throwable</exception-type>
     <location>/WEB-INF/views/error.jsp</location>
   </error-page>
+
+  <request-character-encoding>UTF-8</request-character-encoding>
 </web-app>

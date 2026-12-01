@@ -9,6 +9,15 @@
     <listener-class>app.SessionBootstrap</listener-class>
   </listener>
 
+  <filter>
+    <filter-name>RateLimitFilter</filter-name>
+    <filter-class>app.RateLimitFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>RateLimitFilter</filter-name>
+    <url-pattern>/controller</url-pattern>
+  </filter-mapping>
+
   <servlet>
     <servlet-name>ControllerServlet</servlet-name>
     <servlet-class>app.ControllerServlet</servlet-class>
@@ -53,6 +62,10 @@
   </error-page>
   <error-page>
     <error-code>500</error-code>
+    <location>/WEB-INF/views/error.jsp</location>
+  </error-page>
+  <error-page>
+    <error-code>429</error-code>
     <location>/WEB-INF/views/error.jsp</location>
   </error-page>
   <error-page>

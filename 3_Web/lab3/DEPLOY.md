@@ -66,7 +66,7 @@ mvn clean package
 Maven создаёт `target/lab3.war`. В POM Jakarta Servlet API объявлен со scope `provided`: классы API скачиваются из Maven Central только на время компиляции и не попадают в WAR, на сервере их предоставляет WildFly из своих модулей.
 
 > [!note]
-> Приложение компилируется с `--release 21` (`maven.compiler.release=21`). На текущем Helios системная команда `java` запускает OpenJDK 21.0.4.
+> Приложение компилируется с `--release 21` (`maven.compiler.release=21`). Системная команда `java` на Helios может указывать на OpenJDK 17 -- тогда war не задеплоится: `UnsupportedClassVersionError` (class file version 65.0 vs 61.0), а в `deployments/` появится маркер `lab3.war.failed`. Поэтому `standalone.conf` закрепляет `JAVA_HOME` за OpenJDK 21.
 
 ## Установка WildFly на Helios
 
@@ -89,14 +89,16 @@ rm wildfly.zip
 JBOSS_JAVA_SIZING="-Xmx256m"
 ```
 
-В конец файла добавьте одну строку `JAVA_OPTS` с портами; если такая строка уже есть, замените её, не добавляйте дубликат:
+В конец файла добавьте три строки: `JAVA_HOME`, `JAVA_OPTS` с портами и `JAVA_OPTS` с ограничением процессоров; если строка с портами уже есть, замените её, не добавляйте дубликат:
 
 ```bash
+JAVA_HOME="/usr/local/openjdk21"
 JAVA_OPTS="$JAVA_OPTS -Djboss.http.port=20716 -Djboss.https.port=20717 -Djboss.management.http.port=20718 -Djboss.management.https.port=20719"
+JAVA_OPTS="$JAVA_OPTS -XX:ActiveProcessorCount=8"
 ```
 
 > [!warning]
-> Параметр `-Xmx256m` необходим, чтобы JVM не пыталась зарезервировать память исходя из всего объёма сервера (что приводит к ошибке `Could not reserve enough space for object heap`). Упавшая JVM оставляет в текущем каталоге отчёты `hs_err_pid*.log` и `replay_pid*.log`, а ядро -- дамп памяти `java.core`; если такие файлы появились, значит какой-то java-процесс был запущен без ограничения памяти, читайте самый свежий `hs_err`. Порты по умолчанию из `standalone.xml` (8080, 8443, 9990, 9993) запрещены mac_portacl, поэтому переопределяются Java-свойствами. WildFly не подбирает свободный порт автоматически: если указанный порт занят другим процессом, сервер не запустится.
+> Параметр `-Xmx256m` необходим, чтобы JVM не пыталась зарезервировать память исходя из всего объёма сервера (что приводит к ошибке `Could not reserve enough space for object heap`). Упавшая JVM оставляет в текущем каталоге отчёты `hs_err_pid*.log` и `replay_pid*.log`, а ядро -- дамп памяти `java.core`; если такие файлы появились, значит какой-то java-процесс был запущен без ограничения памяти, читайте самый свежий `hs_err`. Порты по умолчанию из `standalone.xml` (8080, 8443, 9990, 9993) запрещены mac_portacl, поэтому переопределяются Java-свойствами. WildFly не подбирает свободный порт автоматически: если указанный порт занят другим процессом, сервер не запустится. `ActiveProcessorCount=8` обязателен из-за лимита `kern.threads.max_threads_per_proc=1500`: дефолтные пулы WildFly масштабируются от реального числа ядер сервера и без ограничения упираются в лимит -- загрузка падает с `OutOfMemoryError: unable to create native thread`.
 
 ## Остановка запущенного сервера
 

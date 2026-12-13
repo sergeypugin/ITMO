@@ -56,14 +56,6 @@
   font-weight: 700;
 }
 
-.field-label {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 700;
-}
-
 #x-choices,
 #r-choices {
   display: grid;

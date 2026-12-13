@@ -30,23 +30,25 @@ function rangeLabel(min, max) {
 }
 
 // Проверяет одно числовое значение: пустоту, формат, точность и диапазон.
-export function validateNumber(raw, { name, min, max, maxPrecision = MAX_PRECISION }) {
+// noun -- слово в родительном падеже для сообщения о пустом значении:
+// "координаты X", "радиуса R" и т.п.
+export function validateNumber(raw, { name, min, max, maxPrecision = MAX_PRECISION, noun = "координаты" }) {
   const normalized = normalizeNumber(raw);
   const value = parseNumber(raw);
 
   if (normalized === "") {
-    return { valid: false, value: Number.NaN, message: `Введите значение координаты ${name}.` };
+    return { valid: false, value: Number.NaN, message: `Введите значение ${noun} ${name}.` };
   }
 
   if (Number.isNaN(value)) {
-    return { valid: false, value: Number.NaN, message: `Координата ${name} должна быть числом.` };
+    return { valid: false, value: Number.NaN, message: `Значение ${name} должно быть числом.` };
   }
 
   if (countDecimalPlaces(raw) > maxPrecision) {
     return {
       valid: false,
       value,
-      message: `Слишком большая точность для координаты ${name}: максимум ${maxPrecision} знаков после запятой / точки.`,
+      message: `Слишком большая точность для значения ${name}: максимум ${maxPrecision} знаков после запятой / точки.`,
     };
   }
 
@@ -54,7 +56,7 @@ export function validateNumber(raw, { name, min, max, maxPrecision = MAX_PRECISI
     return {
       valid: false,
       value,
-      message: `Координата ${name} должна быть в диапазоне ${rangeLabel(min, max)}.`,
+      message: `Значение ${name} должно быть в диапазоне ${rangeLabel(min, max)}.`,
     };
   }
 

@@ -54,7 +54,8 @@
   margin-bottom: 18px;
 }
 
-.form-row > label {
+.form-row > label,
+.field-label {
   display: block;
   margin-bottom: 8px;
   font-size: 14px;

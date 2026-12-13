@@ -1,3 +1,56 @@
+// Единица масштаба пиксельной графики: отношение буфера к базовым 480, общая для всех функций модуля.
+function bufferUnit(canvas) {
+  return canvas.width / 480;
+}
+
+// Переводит клик по канвасу в координаты точки.
+// scale -- масштаб в пикселях буфера, как его возвращает renderGraph.
+export function eventToPoint(event, canvas, scale, radius) {
+  const rect = canvas.getBoundingClientRect();
+  const pixelX = (event.clientX - rect.left - canvas.clientLeft) * canvas.width / canvas.clientWidth;
+  const pixelY = (event.clientY - rect.top - canvas.clientTop) * canvas.height / canvas.clientHeight;
+  return {
+    x: (pixelX - canvas.width / 2) * radius / scale,
+    y: (canvas.height / 2 - pixelY) * radius / scale,
+  };
+}
+
+// Маркер отправленной, но ещё не подтверждённой сервером точки: рисуется сразу после клика.
+// scale -- масштаб в пикселях буфера, как его возвращает renderGraph.
+export function drawPendingPoint(canvas, scale, point, radius) {
+  const ctx = canvas.getContext("2d");
+  const unit = bufferUnit(canvas);
+  const x = canvas.width / 2 + (point.x / radius) * scale;
+  const y = canvas.height / 2 - (point.y / radius) * scale;
+  const accent = getStyleColor("--accent") || "#b0524a";
+
+  ctx.beginPath();
+  ctx.arc(x, y, 11 * unit, 0, 2 * Math.PI);
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 2 * unit;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.beginPath();
+  ctx.arc(x, y, 6 * unit, 0, 2 * Math.PI);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2 * unit;
+  ctx.stroke();
+}
+
+// Собирает точки из таблицы истории: строки с data-x/y/r/hit.
+export function readPointHistory(tbody) {
+  return Array.from(tbody.rows, (row) => ({
+    x: Number(row.dataset.x),
+    y: Number(row.dataset.y),
+    r: Number(row.dataset.r),
+    hit: row.dataset.hit === "true",
+  }));
+}
+
 // Отрисовка графика области: оси, подписи и точки общие,
 // а фигуру варианта рисует сама лаба через drawShape.
 const CONFIG = {
@@ -5,13 +58,15 @@ const CONFIG = {
   arrowSize: 8, // Длина наконечника стрелки
   arrowHalfWidth: 4, // Полуширина наконечника стрелки
   tickSize: 4, // Полудлина засечки на оси
-  scale: 175, // Масштаб радиуса R в пикселях от центра
+  scale: 175, // Масштаб радиуса R в пикселях от центра -- и дефолт параметра scale
   labelOffset: 16, // Отступ подписей координат от засечек
-  font: '700 12px "Nunito", "Segoe UI", sans-serif',
   pointRadius: 3.5,
   lastPointRadius: 5.5,
   pointLineWidth: 0.5,
   lastPointLineWidth: 1.5,
+  fontWeight: 700,
+  fontSize: 12,
+  fontFamily: '"Nunito", "Segoe UI", sans-serif',
 };
 
 const numberFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
@@ -42,7 +97,17 @@ export function renderGraph({
   const canvas = document.getElementById(canvasId);
 
   if (!canvas) {
-    return;
+    return null;
+  }
+
+  // буфер держим в физических пикселях: на HiDPI-экранах браузер растягивает маленький буфер
+  // и график мылится; проверка при каждой отрисовке заодно подстраивается под смену зума/монитора
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const cssSize = canvas.clientWidth || 480;
+  const buffer = Math.round(cssSize * dpr);
+  if (canvas.width !== buffer || canvas.height !== buffer) {
+    canvas.width = buffer;
+    canvas.height = buffer;
   }
 
   const ctx = canvas.getContext("2d");
@@ -50,11 +115,15 @@ export function renderGraph({
   const HEIGHT = canvas.height;
   const CENTER_X = WIDTH / 2;
   const CENTER_Y = HEIGHT / 2;
+  // unit -- отношение буфера канваса к базовым 480 CSS-пикселям: пиксельные константы растут вместе с ним
+  const unit = bufferUnit(canvas);
+  // переданный scale считается в CSS-пикселях, рисуем же в пикселях буфера
+  const drawScale = scale * dpr;
 
   const hasR = Number.isFinite(radius);
 
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
-  drawShape(ctx, { centerX: CENTER_X, centerY: CENTER_Y, scale, getStyleColor });
+  drawShape(ctx, { centerX: CENTER_X, centerY: CENTER_Y, scale: drawScale, getStyleColor });
   drawAxes();
   drawPoints();
 
@@ -63,37 +132,37 @@ export function renderGraph({
 
     ctx.strokeStyle = axesColor;
     ctx.fillStyle = axesColor;
-    ctx.lineWidth = 1.5;
-    ctx.font = CONFIG.font;
+    ctx.lineWidth = 1.5 * unit;
+    ctx.font = `${CONFIG.fontWeight} ${Math.round(CONFIG.fontSize * unit)}px ${CONFIG.fontFamily}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     ctx.beginPath();
-    ctx.moveTo(CONFIG.padding, CENTER_Y);
-    ctx.lineTo(WIDTH - CONFIG.padding, CENTER_Y);
-    ctx.lineTo(WIDTH - CONFIG.padding - CONFIG.arrowSize, CENTER_Y - CONFIG.arrowHalfWidth);
-    ctx.moveTo(WIDTH - CONFIG.padding, CENTER_Y);
-    ctx.lineTo(WIDTH - CONFIG.padding - CONFIG.arrowSize, CENTER_Y + CONFIG.arrowHalfWidth);
+    ctx.moveTo(CONFIG.padding * unit, CENTER_Y);
+    ctx.lineTo(WIDTH - CONFIG.padding * unit, CENTER_Y);
+    ctx.lineTo(WIDTH - CONFIG.padding * unit - CONFIG.arrowSize * unit, CENTER_Y - CONFIG.arrowHalfWidth * unit);
+    ctx.moveTo(WIDTH - CONFIG.padding * unit, CENTER_Y);
+    ctx.lineTo(WIDTH - CONFIG.padding * unit - CONFIG.arrowSize * unit, CENTER_Y + CONFIG.arrowHalfWidth * unit);
 
-    ctx.moveTo(CENTER_X, HEIGHT - CONFIG.padding);
-    ctx.lineTo(CENTER_X, CONFIG.padding);
-    ctx.lineTo(CENTER_X - CONFIG.arrowHalfWidth, CONFIG.padding + CONFIG.arrowSize);
-    ctx.moveTo(CENTER_X, CONFIG.padding);
-    ctx.lineTo(CENTER_X + CONFIG.arrowHalfWidth, CONFIG.padding + CONFIG.arrowSize);
+    ctx.moveTo(CENTER_X, HEIGHT - CONFIG.padding * unit);
+    ctx.lineTo(CENTER_X, CONFIG.padding * unit);
+    ctx.lineTo(CENTER_X - CONFIG.arrowHalfWidth * unit, CONFIG.padding * unit + CONFIG.arrowSize * unit);
+    ctx.moveTo(CENTER_X, CONFIG.padding * unit);
+    ctx.lineTo(CENTER_X + CONFIG.arrowHalfWidth * unit, CONFIG.padding * unit + CONFIG.arrowSize * unit);
     ctx.stroke();
 
-    ctx.fillText("x", WIDTH - CONFIG.padding / 2, CENTER_Y - 12);
-    ctx.fillText("y", CENTER_X + 12, CONFIG.padding / 2);
+    ctx.fillText("x", WIDTH - (CONFIG.padding * unit) / 2, CENTER_Y - 12 * unit);
+    ctx.fillText("y", CENTER_X + 12 * unit, (CONFIG.padding * unit) / 2);
 
     const marks = [
-      { dx: -scale, dy: 0, factor: -1 },
-      { dx: -scale / 2, dy: 0, factor: -0.5 },
-      { dx: scale / 2, dy: 0, factor: 0.5 },
-      { dx: scale, dy: 0, factor: 1 },
-      { dx: 0, dy: -scale, factor: 1 },
-      { dx: 0, dy: -scale / 2, factor: 0.5 },
-      { dx: 0, dy: scale / 2, factor: -0.5 },
-      { dx: 0, dy: scale, factor: -1 },
+      { dx: -drawScale, dy: 0, factor: -1 },
+      { dx: -drawScale / 2, dy: 0, factor: -0.5 },
+      { dx: drawScale / 2, dy: 0, factor: 0.5 },
+      { dx: drawScale, dy: 0, factor: 1 },
+      { dx: 0, dy: -drawScale, factor: 1 },
+      { dx: 0, dy: -drawScale / 2, factor: 0.5 },
+      { dx: 0, dy: drawScale / 2, factor: -0.5 },
+      { dx: 0, dy: drawScale, factor: -1 },
     ];
 
     ctx.beginPath();
@@ -103,13 +172,13 @@ export function renderGraph({
       const text = markLabel(mark.factor);
 
       if (mark.dy === 0) {
-        ctx.moveTo(x, CENTER_Y - CONFIG.tickSize);
-        ctx.lineTo(x, CENTER_Y + CONFIG.tickSize);
-        ctx.fillText(text, x, CENTER_Y + CONFIG.labelOffset);
+        ctx.moveTo(x, CENTER_Y - CONFIG.tickSize * unit);
+        ctx.lineTo(x, CENTER_Y + CONFIG.tickSize * unit);
+        ctx.fillText(text, x, CENTER_Y + CONFIG.labelOffset * unit);
       } else {
-        ctx.moveTo(CENTER_X - CONFIG.tickSize, y);
-        ctx.lineTo(CENTER_X + CONFIG.tickSize, y);
-        ctx.fillText(text, CENTER_X - (CONFIG.labelOffset + 4), y);
+        ctx.moveTo(CENTER_X - CONFIG.tickSize * unit, y);
+        ctx.lineTo(CENTER_X + CONFIG.tickSize * unit, y);
+        ctx.fillText(text, CENTER_X - (CONFIG.labelOffset + 4) * unit, y);
       }
     });
     ctx.stroke();
@@ -135,25 +204,26 @@ export function renderGraph({
     const textColor = getStyleColor("--text-main");
 
     points.forEach((point, index) => {
-      const canvasX = CENTER_X + (point.x / radius) * scale;
-      const canvasY = CENTER_Y - (point.y / radius) * scale;
+      const canvasX = CENTER_X + (point.x / radius) * drawScale;
+      const canvasY = CENTER_Y - (point.y / radius) * drawScale;
       const isLast = index === points.length - 1;
 
       ctx.beginPath();
       ctx.arc(
         canvasX,
         canvasY,
-        isLast ? CONFIG.lastPointRadius : CONFIG.pointRadius,
+        (isLast ? CONFIG.lastPointRadius : CONFIG.pointRadius) * unit,
         0,
         2 * Math.PI,
       );
       ctx.fillStyle = point.hit ? green : red;
       ctx.fill();
       ctx.strokeStyle = textColor;
-      ctx.lineWidth = isLast ? CONFIG.lastPointLineWidth : CONFIG.pointLineWidth;
+      ctx.lineWidth = (isLast ? CONFIG.lastPointLineWidth : CONFIG.pointLineWidth) * unit;
       ctx.stroke();
     });
   }
 
-  return scale;
+  // возвращаем масштаб рисования в пикселях буфера: из него считаются клики и дотрисовка точки
+  return drawScale;
 }

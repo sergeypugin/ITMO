@@ -1,4 +1,4 @@
-import { renderGraph } from "../common/js/graph.js";
+import { renderGraph, eventToPoint, drawPendingPoint, readPointHistory } from "../common/js/graph.js";
 import { validateNumber } from "../common/js/validate.js";
 import { showResultToast, showRequestToast, showValidationToast } from "../common/js/toasts.js";
 import { drawShape } from "./shape.js";
@@ -35,12 +35,7 @@ if (form && canvas) {
   let pendingPoint = null;
 
   function readHistory() {
-    return Array.from(historyBody.rows, (row) => ({
-      x: Number(row.dataset.x),
-      y: Number(row.dataset.y),
-      r: Number(row.dataset.r),
-      hit: row.dataset.hit === "true",
-    }));
+    return readPointHistory(historyBody);
   }
 
   function currentRadius() {
@@ -58,36 +53,10 @@ if (form && canvas) {
     });
 
     if (pendingPoint && !isNaN(radius)) {
-      drawPendingPoint(scale, pendingPoint, radius);
+      drawPendingPoint(canvas, scale, pendingPoint, radius);
     }
 
     return scale;
-  }
-
-  // Маркер появляется сразу после клика, не дожидаясь ответа сервера.
-  function drawPendingPoint(scale, point, radius) {
-    const ctx = canvas.getContext("2d");
-    const x = canvas.width / 2 + (point.x / radius) * scale;
-    const y = canvas.height / 2 - (point.y / radius) * scale;
-    const accent = getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent")
-      .trim() || "#b0524a";
-
-    ctx.beginPath();
-    ctx.arc(x, y, 11, 0, 2 * Math.PI);
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = 0.35;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    ctx.beginPath();
-    ctx.arc(x, y, 6, 0, 2 * Math.PI);
-    ctx.fillStyle = accent;
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
   }
 
   function selectButton(groupId, field, value) {
@@ -189,13 +158,8 @@ if (form && canvas) {
       return;
     }
 
-    const rect = canvas.getBoundingClientRect();
-    const pixelX = (event.clientX - rect.left - canvas.clientLeft) * canvas.width / canvas.clientWidth;
-    const pixelY = (event.clientY - rect.top - canvas.clientTop) * canvas.height / canvas.clientHeight;
-
     const scale = draw();
-    const x = (pixelX - canvas.width / 2) * radius / scale;
-    const y = (canvas.height / 2 - pixelY) * radius / scale;
+    const { x, y } = eventToPoint(event, canvas, scale, radius);
 
     pendingPoint = { x, y, r: radius };
     draw();
@@ -220,5 +184,7 @@ if (form && canvas) {
     yField.value = String(Number(lastPoint.y.toFixed(15)));
   }
   draw();
+  // канвас сжимается вместе с окном: буфер и координатная сетка должны пересчитываться
+  window.addEventListener("resize", draw);
   document.fonts?.ready.then(draw);
 }

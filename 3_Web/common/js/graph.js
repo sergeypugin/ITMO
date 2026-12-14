@@ -42,13 +42,15 @@ export function drawPendingPoint(canvas, scale, point, radius) {
 }
 
 // Собирает точки из таблицы истории: строки с data-x/y/r/hit.
-export function readPointHistory(tbody) {
-  return Array.from(tbody.rows, (row) => ({
+export function readPointHistory(tbody, newestFirst = false) {
+  const rows = Array.from(tbody.rows, (row) => ({
     x: Number(row.dataset.x),
     y: Number(row.dataset.y),
     r: Number(row.dataset.r),
     hit: row.dataset.hit === "true",
   }));
+  // График и префилл ждут хронологический порядок, даже если в таблице новые строки сверху.
+  return newestFirst ? rows.reverse() : rows;
 }
 
 // Отрисовка графика области: оси, подписи и точки общие,

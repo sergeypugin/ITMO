@@ -19,6 +19,8 @@ class AreaCheckerTest {
         assertTrue(checker.contains(0, 0, 2));
         assertTrue(checker.contains(0.6, -0.8, 2));
         assertTrue(checker.contains(-0.5, 0.5, 2));
+        assertTrue(checker.contains(-0.5, 0.2, 2));
+        assertTrue(checker.contains(-2, 0.4, 5));
         assertTrue(checker.contains(0, -1, 5));
     }
 
@@ -28,5 +30,7 @@ class AreaCheckerTest {
         assertFalse(checker.contains(-1, -1, 2));
         assertFalse(checker.contains(1.1, -1, 2));
         assertFalse(checker.contains(0, -2.1, 2));
+        assertFalse(checker.contains(-0.8, 0.3, 2));
+        assertFalse(checker.contains(-2, 1, 5));
     }
 }

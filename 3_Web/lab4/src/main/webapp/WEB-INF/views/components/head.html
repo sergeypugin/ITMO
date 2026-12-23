@@ -1,0 +1,12 @@
+<head th:fragment="head(pageTitle)" xmlns:th="http://www.thymeleaf.org">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${pageTitle}">ЛР4</title>
+  <link rel="icon" th:href="@{/common/assets/favicon.svg}" type="image/svg+xml">
+  <link rel="preload" th:href="@{/common/assets/fonts/nunito-cyrillic.woff2}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" th:href="@{/common/assets/fonts/nunito-latin.woff2}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" th:href="@{/common/css/base.css}">
+  <link rel="stylesheet" th:href="@{/common/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/common/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/lab4.css}">
+</head>

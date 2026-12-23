@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{components/head :: head('ЛР4 | Рабочая область')}"></head>
+<body>
+  <th:block th:insert="~{components/header :: header}"></th:block>
+  <main class="content">
+    <canvas id="graph" width="480" height="480" role="img" aria-label="График области проверки: кликните, чтобы отправить точку; координаты также вводятся через форму рядом"></canvas>
+    <section class="card">
+      <h2>Проверка точки</h2>
+      <form id="point-form" th:action="@{/check}" method="post" novalidate>
+        <div class="form-row">
+          <label for="x-val">Координата X (-5 ... 5):</label>
+          <input type="text" id="x-val" name="x" inputmode="decimal" autocomplete="off" placeholder="Введите число от -5 до 5">
+        </div>
+        <div class="form-row">
+          <span class="field-label">Координата Y (-5 ... 3):</span>
+          <div class="radio-row" role="group" aria-label="Координата Y">
+            <label class="radio-option" th:each="yValue : ${#numbers.sequence(-5, 3)}">
+              <input type="checkbox" name="y" th:value="${yValue}">
+              <span th:text="${yValue}">0</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-row">
+          <span class="field-label">Радиус R:</span>
+          <div class="radio-row" role="radiogroup" aria-label="Радиус R">
+            <label class="radio-option" th:each="rValue : ${#numbers.sequence(1, 5)}">
+              <input type="radio" name="r" th:value="${rValue}">
+              <span th:text="${rValue}">1</span>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Проверить</button>
+      </form>
+    </section>
+  </main>
+  <section class="results">
+    <div class="toolbar">
+      <h2>Результаты проверок</h2>
+      <a class="back-link" th:href="@{/stats}">Статистика</a>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">X</th>
+          <th scope="col">Y</th>
+          <th scope="col">R</th>
+          <th scope="col">Попадание</th>
+          <th scope="col">Время проверки</th>
+          <th scope="col">Время работы, мс</th>
+        </tr>
+      </thead>
+      <tbody id="history-body">
+        <tr th:each="item : ${results}"
+            th:attr="data-x=${item.x}, data-y=${item.y}, data-r=${item.r}, data-hit=${item.hit}">
+          <td th:text="${item.x}">0</td>
+          <td th:text="${item.y}">0</td>
+          <td th:text="${item.r}">1</td>
+          <td th:classappend="${item.hit} ? 'hit-yes' : 'hit-no'" th:text="${item.hit} ? 'Да' : 'Нет'">-</td>
+          <td class="time-cell" th:text="${item.checkedAtText}">01.01.2025 00:00:00</td>
+          <td th:text="${item.executionTimeMsText}">0,000</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <div id="toasts" class="toasts"></div>
+  <script type="module" th:src="@{/js/app.js}"></script>
+</body>
+</html>

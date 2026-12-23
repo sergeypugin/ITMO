@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{components/head :: head('ЛР4 | Статистика')}"></head>
+<body>
+  <th:block th:insert="~{components/header :: header}"></th:block>
+  <main class="content">
+    <section class="card stats-card">
+      <h2>Статистика проверок</h2>
+      <dl class="stats-list">
+        <div class="stats-row">
+          <dt>Всего точек</dt>
+          <dd th:text="${total}">0</dd>
+        </div>
+        <div class="stats-row">
+          <dt>Попаданий</dt>
+          <dd th:text="${hits}">0</dd>
+        </div>
+        <div class="stats-row">
+          <dt>Промахов</dt>
+          <dd th:text="${misses}">0</dd>
+        </div>
+        <div class="stats-row">
+          <dt>Последняя очистка</dt>
+          <dd th:if="${lastClearedAt != null}" th:text="${#dates.format(lastClearedAt, 'dd.MM.yyyy HH:mm:ss')}">01.01.2025 00:00:00</dd>
+          <dd th:if="${lastClearedAt == null}">Ещё не было</dd>
+        </div>
+      </dl>
+      <form id="clear-form" th:action="@{/stats/clear}" method="post">
+        <button type="submit" id="clear-btn">Очистить состояние</button>
+      </form>
+      <div class="stats-nav">
+        <p>Рабочая область с формой, графиком и результатами проверок:</p>
+        <a class="back-link" th:href="@{/workspace}">Перейти к рабочей области</a>
+      </div>
+    </section>
+  </main>
+  <div class="modal-overlay" id="clear-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+      <h3 id="clear-modal-title">Очистить состояние?</h3>
+      <p>Будут удалены все результаты проверок и обнулены счётчики статистики. Действие необратимо.</p>
+      <div class="modal-actions">
+        <button type="button" id="clear-cancel">Отмена</button>
+        <button type="button" id="clear-confirm" class="modal-danger">Очистить</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" th:src="@{/js/stats.js}"></script>
+</body>
+</html>

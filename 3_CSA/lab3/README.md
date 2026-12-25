@@ -11,6 +11,8 @@
   - [risc-iv](lab3/risc-iv/README.md)
 - На версии `0.0.6.3-EDGE (276d6e9)`:
   - [m68k](lab3/m68k/README.md)
+- На версии `0.0.6.5 (6a49af0)`:
+  - [vliw-iv](vliw-iv/README.md)
 
 > [!note]
 > С вероятностью 100% вам понадобится знать, что в ASCII-коде `\n` -- это 10 (LF).

@@ -1,0 +1,16 @@
+limit: 2000
+memory_size: 4096
+
+memory_mapped_io:
+  0x80: [2, 1, 2, 3, 4, 1, 1, 1, 1, -2147483648, 2147483647, -2, 50000, 4, 2, 50000, 3]
+  0x84: []
+
+reports:
+  - name: "Test verification"
+    slice: last
+    view: |
+      numio[0x80]: {io:0x80:dec}
+      numio[0x84]: {io:0x84:dec}
+    assert: |
+      numio[0x80]: [] >>> []
+      numio[0x84]: [] >>> [-858993460]

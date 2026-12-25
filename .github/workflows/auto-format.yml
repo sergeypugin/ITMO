@@ -1,4 +1,4 @@
-name: Auto Format with EditorConfig
+name: EditorConfig Check
 
 on:
   push:
@@ -7,13 +7,10 @@ on:
     branches: [main]
 
 jobs:
-  format:
+  check:
     runs-on: ubuntu-latest
-    # Пуш от бота не должен запускать автоформат повторно. GITHUB_TOKEN-пуш
-    # новых workflow не создаёт, но условие защищает и от ручных перезапусков.
-    if: github.actor != 'github-actions[bot]'
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,25 +18,12 @@ jobs:
           # Для PR забираем исходную ветку автора, для push — текущую
           ref: ${{ github.head_ref || github.ref_name }}
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
+      # Ставит официальный Go-чекер editorconfig-checker
+      # (https://github.com/editorconfig-checker/editorconfig-checker)
+      - name: Set up editorconfig-checker
+        uses: editorconfig-checker/action-editorconfig-checker@v3.0.0
 
-      # 1. По `.editorconfig` исправляем базовые правила (отступы, переводы строк, пробелы)
-      - name: Fix EditorConfig rules
-        run: npx eclint fix "**/*"
-
-      # 2. Откатываем правки в файлах воркфлоу, т.к. им не разрешен доступ на перезапись воркфлоу
-      - name: Revert workflow modifications
-        run: git checkout -- .github/workflows/ || true
-
-      # 3. Автоматически коммитим изменения
-      - name: Auto-commit changes
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          # [skip ci] не используем: он пропускает все workflow для этого пуша,
-          # а не только автоформат
-          commit_message: "style: auto-format via `.editorconfig`"
-          commit_user_name: "github-actions[bot]"
-          commit_user_email: "github-actions[bot]@users.noreply.github.com"
+      # Проверяет все файлы из git против `.editorconfig`:
+      # отступы, переводы строк, финальный перевод строки, пробелы, кодировку
+      - name: Run editorconfig-checker
+        run: editorconfig-checker

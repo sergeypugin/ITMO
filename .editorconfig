@@ -13,3 +13,8 @@ indent_size = 2
 [*.s]
 indent_style = space
 indent_size = 4
+
+# VLIW-ассемблер: колонки выравниваются Wrench-ем особо
+[3_CSA/lab3/vliw-iv/*.s]
+indent_style = unset
+indent_size = unset

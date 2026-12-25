@@ -1,4 +1,4 @@
-name: EditorConfig Check
+name: Lint
 
 on:
   push:
@@ -15,15 +15,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          # Для PR забираем исходную ветку автора, для push — текущую
+          # Для PR забираем исходную ветку автора, для push -- текущую
           ref: ${{ github.head_ref || github.ref_name }}
+
+      # Ставит rumdl -- линтер Markdown
+      # (https://github.com/rvben/rumdl)
+      - name: Set up rumdl
+        run: pipx install rumdl
+
+      - name: Run rumdl check
+        run: rumdl check .
 
       # Ставит официальный Go-чекер editorconfig-checker
       # (https://github.com/editorconfig-checker/editorconfig-checker)
       - name: Set up editorconfig-checker
         uses: editorconfig-checker/action-editorconfig-checker@v3.0.0
 
-      # Проверяет все файлы из git против `.editorconfig`:
-      # отступы, переводы строк, финальный перевод строки, пробелы, кодировку
       - name: Run editorconfig-checker
         run: editorconfig-checker

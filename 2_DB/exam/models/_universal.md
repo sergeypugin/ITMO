@@ -1,4 +1,5 @@
 # Универсальная даталогическая модель
+
 ```mermaid
 %%{init: { 'theme': 'default' } }%%
 erDiagram

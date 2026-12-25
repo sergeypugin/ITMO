@@ -8,6 +8,7 @@ description:
 tags:
   - "clippings"
 ---
+
 ## Веб-программирование
 
 [Описание](https://lms.tuxedo.se.ifmo.ru/newdex/program/15/courses/12/overview/description) [Содержание](https://lms.tuxedo.se.ifmo.ru/newdex/program/15/courses/12/overview/content) [Курс](https://lms.tuxedo.se.ifmo.ru/newdex/program/15/courses/12/structure) [Прогресс](https://lms.tuxedo.se.ifmo.ru/newdex/program/15/courses/12/progress)
@@ -16,7 +17,7 @@ tags:
 
 ### Лабораторная работа №1
 
-### Внимание! У разных вариантов разный текст задания!
+### Внимание! У разных вариантов разный текст задания
 
 ![Область для варианта](hm_images_LMS_md/embedded_img_0.png)
 

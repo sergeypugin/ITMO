@@ -1,6 +1,7 @@
 Ниже представлена теория, которой будет достаточно для того, чтобы сделать лабораторную работу №1. Более подробно можно изучить теорию [здесь](https://github.com/band-of-four/cheatsheets/blob/master/Internet-Applications-Development/Lab1.md).
 
 ## HTTP - _HyperText Transfer Protocol_
+
 ### URI, URL и URN
 
 | Термин                            | Определение                                                                               | Вид                                                                                 |
@@ -30,6 +31,7 @@
 | `TRACE`   | Сервер возвращает клиенту обратно ровно то, что получил                          |   **Да**    |                                  **Да**                                   |    Нет    |
 
 ### Коды состояния
+
 Состоят из 3-х цифр. Первая цифра - класс состояния:
 - «1» – Informational – информационный;
 - «2» – Success – успешно;
@@ -40,13 +42,16 @@
 ## Code
 
 >Ниже приведены ссылки на то, что стоит прочитать
-### HTML - _HyperText Markup Language_
+
+### HTML - *HyperText Markup Language*
 
 - [Базовый синтаксис HTML — Изучите веб-разработку | MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax)
 - Шпоргалки по синтаксису
-	- [HTML-шпаргалка для синтаксиса и распространённых задач - HTML | MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Cheatsheet)
-	* [Базовые элементы управления](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Basic_native_form_controls)
-### CSS - _Cascading Style Sheets_
+    - [HTML-шпаргалка для синтаксиса и распространённых задач - HTML | MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Cheatsheet)
+    - [Базовые элементы управления](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Basic_native_form_controls)
+
+### CSS - *Cascading Style Sheets*
+
 - [Начало работы с CSS — изучение веб-разработки | MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Getting_started)
 - [Селекторы CSS - Изучение веб-разработки | MDN](https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Styling_basics/Basic_selectors)
 - [Блочная модель - Изучение веб-разработки | MDN](https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Styling_basics/Box_model)
@@ -56,11 +61,11 @@
 
 #### Селекторы
 
-* **По типу (`h1`):** стилизует все теги данного типа
-* **Класс (`.card`):** многократно используемый класс
-* **Идентификатор (`#header`):** уникальный элемент страницы
-* **Атрибут (`input[type="text"]`):** точечная стилизация по наличию или значению атрибута
-* **Универсальный (`*`):** выбирает абсолютно все узлы документа
+- **По типу (`h1`):** стилизует все теги данного типа
+- **Класс (`.card`):** многократно используемый класс
+- **Идентификатор (`#header`):** уникальный элемент страницы
+- **Атрибут (`input[type="text"]`):** точечная стилизация по наличию или значению атрибута
+- **Универсальный (`*`):** выбирает абсолютно все узлы документа
 
 #### Selector Specificity
 
@@ -77,23 +82,25 @@
 
 #### Комбинаторы
 
-* `A B` **(Потомок / пробел):** любой элемент B на любой глубине вложенности внутри A.
-* `A > B` **(Дочерний / прямой ребёнок):** только элемент B, являющийся непосредственным сыном A (строго 1-й уровень вложенности).
-* `A + B` **(Смежный сосед):** единственный элемент B, расположенный непосредственно сразу за A на одном уровне.
-* `A ~ B` **(Общий сосед):** любые элементы B, идущие после A в том же родителе.
+- `A B` **(Потомок / пробел):** любой элемент B на любой глубине вложенности внутри A.
+- `A > B` **(Дочерний / прямой ребёнок):** только элемент B, являющийся непосредственным сыном A (строго 1-й уровень вложенности).
+- `A + B` **(Смежный сосед):** единственный элемент B, расположенный непосредственно сразу за A на одном уровне.
+- `A ~ B` **(Общий сосед):** любые элементы B, идущие после A в том же родителе.
 
 #### Псевдоклассы `:` против Псевдоэлементов `::`
-* [Псевдоклассы - CSS | MDN](https://developer.mozilla.org/ru/docs/Web/CSS/Pseudo-classes)
-  **Одинарное двоеточие (`:`)** — описывает состояние существующего элемента:
-  * `:hover` — наведение мыши;
-  * `:focus` — поле получило фокус ввода;
-  * `:active` — кнопка в момент нажатия (клик зажат).
-* [Псевдоэлементы - CSS | MDN](https://developer.mozilla.org/ru/docs/Web/CSS/Pseudo-elements)
-  **Двойное двоеточие (`::`)** — создаёт виртуальную сущность, которой нет в HTML-разметке:
-  * `::before` — вставляет декоративный контент ПЕРЕД содержимым тега (требует свойства `content: ""`).
-  * `::after` — вставляет декоративный контент ПОСЛЕ содержимого тега.
 
-#### Способы подписки на события:
+- [Псевдоклассы - CSS | MDN](https://developer.mozilla.org/ru/docs/Web/CSS/Pseudo-classes)
+  **Одинарное двоеточие (`:`)** — описывает состояние существующего элемента:
+  - `:hover` — наведение мыши;
+  - `:focus` — поле получило фокус ввода;
+  - `:active` — кнопка в момент нажатия (клик зажат).
+- [Псевдоэлементы - CSS | MDN](https://developer.mozilla.org/ru/docs/Web/CSS/Pseudo-elements)
+  **Двойное двоеточие (`::`)** — создаёт виртуальную сущность, которой нет в HTML-разметке:
+  - `::before` — вставляет декоративный контент ПЕРЕД содержимым тега (требует свойства `content: ""`).
+  - `::after` — вставляет декоративный контент ПОСЛЕ содержимого тега.
+
+#### Способы подписки на события
+
 1. **Современный стандарт — `addEventListener`:**
    `btn.addEventListener('click', (event) => { ... });`
    *Позволяет вешать сколько угодно независимых обработчиков на одно событие.*
@@ -104,11 +111,12 @@
    `<button onclick="doSomething()">`
    *Грубо нарушает принцип разделения разметки и логики.*
 
-#### Ключевые события в проекте:
-* **`click`:** возникает при нажатии левой кнопки мыши (выбор значения координаты Y, кнопка «Очистить»).
-* **`change`:** возникает у `<select>` или `<input>` в момент подтверждения выбора нового значения (выбор радиуса R).
-* **`submit`:** возникает у тега `<form>` при попытке отправить данные.
-* **`event.preventDefault()`:** [MDN](https://developer.mozilla.org/ru/docs/Web/API/Event/preventDefault) — отменяет стандартное поведение браузера (предотвращает перезагрузку страницы при событии `submit`).
+#### Ключевые события в проекте
+
+- **`click`:** возникает при нажатии левой кнопки мыши (выбор значения координаты Y, кнопка «Очистить»).
+- **`change`:** возникает у `<select>` или `<input>` в момент подтверждения выбора нового значения (выбор радиуса R).
+- **`submit`:** возникает у тега `<form>` при попытке отправить данные.
+- **`event.preventDefault()`:** [MDN](https://developer.mozilla.org/ru/docs/Web/API/Event/preventDefault) — отменяет стандартное поведение браузера (предотвращает перезагрузку страницы при событии `submit`).
 
 По поводу стилей очень удобна следующая схема, чтобы разобраться во всяких `padding`:
 ```text
@@ -135,10 +143,10 @@
 
 Специально для лабы:
 - Хранение истории
-	- [Window.localStorage - Интерфейсы веб API | MDN](https://developer.mozilla.org/ru/docs/Web/API/Window/localStorage)
-	- [Intl.DateTimeFormat - JavaScript | MDN](https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat)
+    - [Window.localStorage - Интерфейсы веб API | MDN](https://developer.mozilla.org/ru/docs/Web/API/Window/localStorage)
+    - [Intl.DateTimeFormat - JavaScript | MDN](https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat)
 - События в JavaScript
-	* [Введение в события - Изучение веб-разработки | MDN](https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Scripting/Events)
-	* [EventTarget.addEventListener() - Веб API | MDN](https://developer.mozilla.org/ru/docs/Web/API/EventTarget/addEventListener)
--  Canvas API
-	- [Создание Canvas и рисование на нём - Разработка игр | MDN](https://developer.mozilla.org/ru/docs/Games/Tutorials/2D_Breakout_game_pure_JavaScript/Create_the_Canvas_and_draw_on_it)
+    - [Введение в события - Изучение веб-разработки | MDN](https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Scripting/Events)
+    - [EventTarget.addEventListener() - Веб API | MDN](https://developer.mozilla.org/ru/docs/Web/API/EventTarget/addEventListener)
+- Canvas API
+    - [Создание Canvas и рисование на нём - Разработка игр | MDN](https://developer.mozilla.org/ru/docs/Games/Tutorials/2D_Breakout_game_pure_JavaScript/Create_the_Canvas_and_draw_on_it)

@@ -122,7 +122,7 @@ FOR EACH ROW EXECUTE FUNCTION check_studio_active();
 
 ## 3. Запрос с `INNER JOIN`
 
-![](lalaland_is_everywhere.gif)
+![dance from movie lalalend](../Attachments/lalaland_is_everywhere.gif)
 
 Предположим, что нам нужно узнать названия музыкальных треков и время их запуска для всех эфиров, которые проводились в студии под названием 'Lalaland'.
 
